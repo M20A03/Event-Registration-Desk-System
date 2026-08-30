@@ -1,0 +1,12 @@
+    <%- include('./toast') %>
+    <% if (locals.isAdmin) { %>
+      <%- include('./command-palette') %>
+    <% } %>
+
+    <!-- Global Client Utilities -->
+    <script src="/js/fetcher.js"></script>
+    <script src="/js/useBreakpoint.js"></script>
+    <script src="/js/shortcuts.js"></script>
+    <script src="/js/hyper-scene.js"></script>
+  </body>
+</html>

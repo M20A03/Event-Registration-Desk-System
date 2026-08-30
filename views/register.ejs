@@ -1,0 +1,140 @@
+<%- include('partials/head', { title, eventName }) %>
+
+    <div class="app-container">
+      <%- include('partials/header') %>
+
+      <main class="page-shell">
+        <section class="registration-panel">
+          <div class="event-kicker">Event Registration Desk</div>
+          <h1><%= eventName %></h1>
+          <p class="lede">Reserve your seat and receive an automatic email confirmation with a calendar invite.</p>
+
+          <div class="event-summary" aria-label="Event highlights">
+            <span>🎓 Student Desk</span>
+            <span>📍 Christ University</span>
+            <span>🏛️ Guest Colleges</span>
+            <span>⚡ Instant Confirmation</span>
+          </div>
+
+          <% if (errors && errors.length) { %>
+            <div class="alert" role="alert" aria-live="assertive">
+              <% errors.forEach((error) => { %>
+                <p><%= error.msg %></p>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <form id="registrationForm" class="form" action="/register" method="post" novalidate>
+            <div class="field field-wide">
+              <label for="fullName">Full Name <span>(as per official ID)</span></label>
+              <input
+                id="fullName"
+                name="fullName"
+                type="text"
+                value="<%= formData.fullName || '' %>"
+                required
+                maxlength="120"
+                autocomplete="name"
+                placeholder="Enter attendee full name"
+              >
+            </div>
+
+            <div class="field">
+              <label for="email">Email Address <span>(for ticket delivery)</span></label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value="<%= formData.email || '' %>"
+                required
+                autocomplete="email"
+                inputmode="email"
+                placeholder="name@example.com"
+              >
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone Number <span>(optional)</span></label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                value="<%= formData.phone || '' %>"
+                maxlength="30"
+                autocomplete="tel"
+                inputmode="tel"
+                placeholder="+91 98765 43210"
+              >
+            </div>
+
+            <div class="field">
+              <label for="studentOrigin">University / College Origin</label>
+              <select id="studentOrigin" name="studentOrigin" required>
+                <option value="">Select student category</option>
+                <option value="Christ University" <%= formData.studentOrigin === 'Christ University' ? 'selected' : '' %>>Christ University</option>
+                <option value="Other College" <%= formData.studentOrigin === 'Other College' ? 'selected' : '' %>>Outside College / University</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="ticketType">Ticket Type</label>
+              <select id="ticketType" name="ticketType" required>
+                <option value="">Select ticket type</option>
+                <% ticketTypes.forEach((ticketType) => { %>
+                  <option value="<%= ticketType %>" <%= formData.ticketType === ticketType ? 'selected' : '' %>><%= ticketType %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="field" data-student-field="registerNo">
+              <label id="registerNoLabel" for="registerNo">Christ Register No. <span style="color: var(--color-danger-text);">*</span></label>
+              <input
+                id="registerNo"
+                name="registerNo"
+                type="text"
+                value="<%= formData.registerNo || '' %>"
+                maxlength="50"
+                autocomplete="off"
+                placeholder="e.g. 2347101"
+              >
+            </div>
+
+            <div class="field" data-student-field="collegeName">
+              <label id="collegeNameLabel" for="collegeName">College / Institution Name <span style="color: var(--color-danger-text);">*</span></label>
+              <input
+                id="collegeName"
+                name="collegeName"
+                type="text"
+                value="<%= formData.collegeName || '' %>"
+                maxlength="160"
+                autocomplete="organization"
+                placeholder="Enter your college or university name"
+              >
+            </div>
+
+            <fieldset class="field field-wide event-choice-group">
+              <legend>Select Events to Participate In (1 to 4 events)</legend>
+              <div class="event-choice-grid">
+                <% participatingEvents.forEach((participatingEvent) => { %>
+                  <label class="event-choice">
+                    <input
+                      type="checkbox"
+                      name="participatingEvents"
+                      value="<%= participatingEvent %>"
+                      <%= (Array.isArray(formData.participatingEvents) ? formData.participatingEvents : [formData.participatingEvents].filter(Boolean)).includes(participatingEvent) ? 'checked' : '' %>
+                    >
+                    <span><%= participatingEvent %></span>
+                  </label>
+                <% }) %>
+              </div>
+            </fieldset>
+
+            <p id="clientError" class="client-error" aria-live="polite"></p>
+            <button type="submit">Register Now</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script src="/js/register.js"></script>
+<%- include('partials/footer') %>

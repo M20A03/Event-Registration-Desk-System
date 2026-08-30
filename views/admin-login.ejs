@@ -1,0 +1,47 @@
+<%- include('partials/head', { title }) %>
+
+    <div class="app-container">
+      <%- include('partials/header') %>
+
+      <main class="page-shell compact">
+        <section class="registration-panel">
+          <div class="event-kicker">Admin Portal</div>
+          <h1>Desk Login</h1>
+          <p class="lede">Sign in with administrator credentials to manage attendee desk check-ins and exports.</p>
+
+          <% if (error) { %>
+            <div class="alert" role="alert" aria-live="assertive"><p><%= error %></p></div>
+          <% } %>
+
+          <form class="form" action="/admin/login" method="post">
+            <div class="field field-wide">
+              <label for="username">Username</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                required
+                autocomplete="username"
+                placeholder="Enter admin username"
+              >
+            </div>
+
+            <div class="field field-wide">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              >
+            </div>
+
+            <button class="button-primary" type="submit">Sign In to Dashboard</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+<%- include('partials/footer') %>

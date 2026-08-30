@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="<%= locals.locale || 'en' %>" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#090d12" media="(prefers-color-scheme: dark)">
+    <title><%= title %> | <%= locals.eventName || 'Event Desk' %></title>
+    
+    <!-- CSS Design Tokens & Styles -->
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/styles.css">
+
+    <!-- Inlined Zero-FOUC Theme Manager (Must execute before paint) -->
+    <script src="/js/theme.js"></script>
+  </head>
+  <body>
+    <canvas class="hyper-scene" data-hyper-scene aria-hidden="true"></canvas>

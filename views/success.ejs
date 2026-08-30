@@ -1,0 +1,85 @@
+<%- include('partials/head', { title, eventName }) %>
+
+    <div class="app-container">
+      <%- include('partials/header') %>
+
+      <main class="page-shell">
+        <section class="registration-panel">
+          <div class="event-kicker" style="background: var(--color-success-bg); color: var(--color-success-text); border-color: var(--color-success-border);">
+            ✓ Confirmed
+          </div>
+          <h1>Thank you, <%= registration.fullName %>.</h1>
+          <p class="lede">
+            Your registration for <strong><%= eventName %></strong> is successfully confirmed. An email with your event pass and iCalendar attachment has been dispatched to <strong><%= registration.email %></strong>.
+          </p>
+
+          <% if (locals.alreadyRegistered) { %>
+            <div class="alert note-alert" role="alert">
+              <p>ℹ Note: This student was already registered. Displaying their existing confirmed booking details.</p>
+            </div>
+          <% } %>
+
+          <dl class="details">
+            <div>
+              <dt>Registration ID</dt>
+              <dd style="font-family: var(--font-family-mono); color: var(--primary);">
+                <%= registration.registrationId %>
+              </dd>
+            </div>
+            <div>
+              <dt>Student Category</dt>
+              <dd><%= registration.studentOrigin || 'Not provided' %></dd>
+            </div>
+            <div>
+              <dt>Christ Register No.</dt>
+              <dd><%= registration.registerNo || 'Not applicable' %></dd>
+            </div>
+            <div>
+              <dt>College / Institution</dt>
+              <dd><%= registration.collegeName || 'Not applicable' %></dd>
+            </div>
+            <div>
+              <dt>Ticket Type</dt>
+              <dd><span class="badge-tag badge-student"><%= registration.ticketType %></span></dd>
+            </div>
+            <div>
+              <dt>Events Enrolled</dt>
+              <dd><%= registration.participatingEvents && registration.participatingEvents.length ? registration.participatingEvents.join(', ') : 'Not selected' %></dd>
+            </div>
+            <div>
+              <dt>Email Address</dt>
+              <dd><%= registration.email %></dd>
+            </div>
+            <div>
+              <dt>Phone Number</dt>
+              <dd><%= registration.phone || 'Not provided' %></dd>
+            </div>
+          </dl>
+
+          <!-- Venue WiFi Credentials Card -->
+          <div class="wifi-card">
+            <h3>📶 Venue Guest WiFi Credentials</h3>
+            <p style="font-size: var(--font-size-sm); color: var(--text-secondary); margin-bottom: var(--space-3);">
+              Present these connection details to the attendee at the check-in desk:
+            </p>
+            <div class="wifi-grid">
+              <div>
+                <span>Network Name (SSID)</span>
+                <strong><%= event.wifiSsid %></strong>
+              </div>
+              <div>
+                <span>Passcode</span>
+                <strong style="font-family: var(--font-family-mono);"><%= event.wifiPassword %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6);">
+            <a class="button-link button-primary" href="/register">Register Another Attendee</a>
+            <button class="secondary-button" type="button" onclick="window.print()">🖨 Print Pass</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+<%- include('partials/footer') %>

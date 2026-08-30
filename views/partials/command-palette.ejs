@@ -1,0 +1,33 @@
+<!-- Command Palette Overlay (Cmd+K / Ctrl+K) -->
+<div id="command-palette" class="command-palette-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="paletteTitle">
+  <div class="command-palette-modal" data-palette-modal>
+    <div class="palette-search-bar">
+      <span style="font-size: 1.1rem; color: var(--text-muted);" aria-hidden="true">🔍</span>
+      <input
+        id="paletteTitle"
+        data-palette-input
+        type="search"
+        placeholder="Type to search attendees, ticket types, or emails..."
+        aria-label="Command search"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button class="kbd-shortcut" type="button" data-palette-close aria-label="Close command palette">ESC</button>
+    </div>
+
+    <div id="paletteResults" class="palette-results" role="listbox">
+      <div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.875rem;">
+        Type an attendee name, email, register number, or ticket type...
+      </div>
+    </div>
+
+    <div class="palette-footer">
+      <div>
+        <span>Navigate with <span class="kbd-shortcut">↑</span> <span class="kbd-shortcut">↓</span></span>
+      </div>
+      <div>
+        <span>Close with <span class="kbd-shortcut">ESC</span></span>
+      </div>
+    </div>
+  </div>
+</div>

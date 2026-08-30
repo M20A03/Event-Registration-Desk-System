@@ -1,0 +1,19 @@
+<header class="top-nav" role="banner">
+  <a class="brand-link" href="/" aria-label="Home page">
+    <span>EventDesk</span>
+    <span class="brand-badge">2025</span>
+  </a>
+
+  <div class="nav-actions">
+    <% if (locals.isAdmin) { %>
+      <button class="search-trigger-btn" type="button" data-open-palette aria-label="Open command palette (Press Cmd+K or Ctrl+K)">
+        <span style="font-size: 0.9rem;">🔍 Search attendees...</span>
+        <span class="kbd-shortcut"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+    <% } %>
+
+    <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+      <span class="theme-icon" aria-hidden="true">🌙</span>
+    </button>
+  </div>
+</header>

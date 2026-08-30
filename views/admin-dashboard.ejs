@@ -1,0 +1,183 @@
+<%- include('partials/head', { title, eventName, isAdmin: true }) %>
+
+    <div class="app-container">
+      <%- include('partials/header', { isAdmin: true }) %>
+
+      <main class="admin-shell">
+        <header class="admin-header">
+          <div>
+            <div class="event-kicker">Admin Operations Desk</div>
+            <h1><%= eventName %></h1>
+            <p id="attendeeCountDisplay"><%= registrations.length %> registered attendee<%= registrations.length === 1 ? '' : 's' %></p>
+          </div>
+          <div class="admin-actions">
+            <a class="button-link button-primary" href="/admin/download">⬇ Export CSV</a>
+            <form action="/admin/logout" method="post">
+              <button class="secondary-button" type="submit">Log Out</button>
+            </form>
+          </div>
+        </header>
+
+        <!-- Multi-Pane Layout: Filters Sidebar + Attendees Table -->
+        <div class="admin-grid-layout">
+          <!-- Sidebar Filters & Summary -->
+          <aside class="admin-sidebar">
+            <div class="filter-group">
+              <h3>Institution Filter</h3>
+              <div class="filter-chip-list">
+                <button class="filter-chip is-active" type="button" data-filter-origin="all">
+                  <span>All Registrations</span>
+                  <span class="chip-count"><%= registrations.length %></span>
+                </button>
+                <button class="filter-chip" type="button" data-filter-origin="christ">
+                  <span>Christ University</span>
+                  <span class="chip-count"><%= registrations.filter(r => (r.studentOrigin || '').includes('Christ')).length %></span>
+                </button>
+                <button class="filter-chip" type="button" data-filter-origin="guest">
+                  <span>Guest Colleges</span>
+                  <span class="chip-count"><%= registrations.filter(r => !(r.studentOrigin || '').includes('Christ')).length %></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <h3>Quick Keyboard Shortcuts</h3>
+              <div style="font-size: var(--font-size-xs); color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+                <div><span class="kbd-shortcut">⌘/Ctrl + K</span> Quick Search</div>
+                <div><span class="kbd-shortcut">ESC</span> Close Drawer / Modal</div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Table Container -->
+          <section class="table-card" aria-label="Registered attendees">
+            <div class="table-toolbar">
+              <input
+                id="tableSearch"
+                class="table-search-input"
+                type="search"
+                placeholder="Filter by name, email, ID..."
+                aria-label="Filter attendee records"
+              >
+              <span style="font-size: var(--font-size-xs); color: var(--text-muted);">
+                Click any row to view complete attendee dossier
+              </span>
+            </div>
+
+            <div class="table-wrap">
+              <table id="attendeeTable">
+                <thead>
+                  <tr>
+                    <th>Registration ID</th>
+                    <th>Name</th>
+                    <th>Institution</th>
+                    <th>Register / ID No.</th>
+                    <th>Events</th>
+                    <th>Ticket</th>
+                    <th>Registered</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row" style="<%= registrations.length ? 'display: none;' : '' %>">
+                    <td colspan="7" class="empty-cell">No matching registrations found.</td>
+                  </tr>
+                  <% registrations.forEach((reg) => { %>
+                    <tr
+                      data-reg-id="<%= reg.registrationId %>"
+                      data-name="<%= reg.fullName %>"
+                      data-origin="<%= reg.studentOrigin || '' %>"
+                      data-reg-no="<%= reg.registerNo || '' %>"
+                      data-college="<%= reg.collegeName || '' %>"
+                      data-events="<%= (reg.participatingEvents || []).join(', ') %>"
+                      data-email="<%= reg.email %>"
+                      data-phone="<%= reg.phone || '' %>"
+                      data-ticket="<%= reg.ticketType %>"
+                      data-created="<%= reg.createdAt ? new Date(reg.createdAt).toLocaleString() : '' %>"
+                    >
+                      <td data-label="Registration ID">
+                        <strong style="font-family: var(--font-family-mono);"><%= reg.registrationId %></strong>
+                      </td>
+                      <td data-label="Name">
+                        <strong><%= reg.fullName %></strong>
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-muted);"><%= reg.email %></span>
+                      </td>
+                      <td data-label="Institution">
+                        <span class="badge-tag <%= (reg.studentOrigin || '').includes('Christ') ? 'badge-christ' : 'badge-guest' %>">
+                          <%= reg.studentOrigin || 'Not provided' %>
+                        </span>
+                      </td>
+                      <td data-label="Register No."><%= reg.registerNo || reg.collegeName || 'N/A' %></td>
+                      <td data-label="Events">
+                        <%= (reg.participatingEvents && reg.participatingEvents.length) ? reg.participatingEvents.join(', ') : 'None' %>
+                      </td>
+                      <td data-label="Ticket">
+                        <span class="badge-tag badge-student"><%= reg.ticketType %></span>
+                      </td>
+                      <td data-label="Registered"><%= reg.createdAt ? new Date(reg.createdAt).toLocaleDateString() : '' %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Slide-Over Attendee Detail Drawer -->
+        <div id="attendeeDrawer" class="attendee-drawer" aria-hidden="true" role="dialog" aria-modal="true">
+          <div class="drawer-panel" data-drawer-panel>
+            <div class="drawer-header">
+              <div>
+                <span class="event-kicker">Attendee Profile</span>
+                <h2 id="drawerName" class="drawer-title">Attendee Details</h2>
+              </div>
+              <button class="drawer-close-btn" type="button" data-drawer-close aria-label="Close attendee drawer">&times;</button>
+            </div>
+
+            <dl class="details" style="grid-template-columns: 1fr; margin-top: 0;">
+              <div>
+                <dt>Registration ID</dt>
+                <dd>
+                  <span id="drawerRegId" style="font-family: var(--font-family-mono);"></span>
+                  <button class="secondary-button" style="min-height: 32px; padding: 2px 8px; margin-left: 8px; font-size: 0.75rem;" type="button" data-copy-text="" id="copyRegIdBtn">Copy</button>
+                </dd>
+              </div>
+              <div>
+                <dt>Student Category</dt>
+                <dd id="drawerOrigin"></dd>
+              </div>
+              <div>
+                <dt>Christ Register No.</dt>
+                <dd id="drawerRegNo"></dd>
+              </div>
+              <div>
+                <dt>College / University</dt>
+                <dd id="drawerCollege"></dd>
+              </div>
+              <div>
+                <dt>Email Address</dt>
+                <dd id="drawerEmail"></dd>
+              </div>
+              <div>
+                <dt>Phone Number</dt>
+                <dd id="drawerPhone"></dd>
+              </div>
+              <div>
+                <dt>Ticket Type</dt>
+                <dd id="drawerTicket"></dd>
+              </div>
+              <div>
+                <dt>Participating Events</dt>
+                <dd id="drawerEvents"></dd>
+              </div>
+              <div>
+                <dt>Registration Timestamp</dt>
+                <dd id="drawerCreated"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/js/admin-desk.js"></script>
+<%- include('partials/footer', { isAdmin: true }) %>
